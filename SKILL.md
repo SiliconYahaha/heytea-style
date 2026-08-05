@@ -41,6 +41,10 @@ This is a style workflow, not an official HEYTEA asset generator. Do not add HEY
    If a title image layer is available, composite it onto the base with `scripts/composite_title_layer.py`. If a tool cannot composite layers, return both prompts and explain that direct in-image Chinese text is a draft-only shortcut.
 9. If the image-generation tool can edit or use multiple reference images, generate from the uploaded user image plus the selected cutout references. If not, return the prompt packet with the selected asset paths and a short description of what each reference contributes.
 
+## Package hygiene
+
+Before sharing or releasing a changed copy of this skill, run `python scripts/check_release.py`. Keep only the curated reference cutouts; do not add source screenshots, extraction scripts, generated title sheets, poster drafts, `.DS_Store`, Python caches, or machine-specific absolute paths.
+
 ## Default output
 
 Produce the selected poster concept first, then include a compact prompt packet. For `两套都出（推荐）`, produce two concepts: one `带字版` and one `无字版`.

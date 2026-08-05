@@ -1,0 +1,4 @@
+interface:
+  display_name: "喜茶网感海报"
+  short_description: "生活照实物保留、儿童黑线涂鸦与歪扭标题双模板海报工作流"
+  default_prompt: "Use $heytea-doodle-poster to turn this photo into two independent 喜茶网感 poster concepts: 带字版 and 无字版."
