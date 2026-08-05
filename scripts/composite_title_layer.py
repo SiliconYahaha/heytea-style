@@ -10,9 +10,13 @@ from PIL import Image, ImageChops
 
 
 def parse_measure(value: str, total: int) -> int:
-    if value.endswith("%"):
-        return round(float(value[:-1]) / 100 * total)
-    return round(float(value))
+    try:
+        measured = round(float(value[:-1]) / 100 * total) if value.endswith("%") else round(float(value))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"Invalid measurement: {value}") from error
+    if measured < 0:
+        raise argparse.ArgumentTypeError(f"Measurement cannot be negative: {value}")
+    return measured
 
 
 def title_to_black_alpha(title: Image.Image, threshold: int) -> Image.Image:
@@ -52,6 +56,8 @@ def main() -> None:
     title = title_to_black_alpha(Image.open(title_path), args.threshold)
 
     target_width = parse_measure(args.width, base.width)
+    if target_width == 0:
+        raise ValueError("Title width must be greater than zero")
     target_height = round(title.height * target_width / title.width)
     title = title.resize((target_width, target_height), Image.Resampling.LANCZOS)
 

@@ -53,8 +53,18 @@ def by_name(records: list[dict]) -> dict[str, dict]:
 
 def choose_records(records: list[dict], names: list[str], categories: tuple[str, ...], limit: int) -> list[dict]:
     lookup = by_name(records)
-    selected = [lookup[name] for name in names if name in lookup]
-    if selected:
+    if names:
+        unknown = [name for name in names if name not in lookup]
+        if unknown:
+            raise SystemExit(f"Unknown reference asset(s): {', '.join(unknown)}")
+        selected = [lookup[name] for name in names]
+        wrong_category = [record["name"] for record in selected if record.get("category") not in categories]
+        if wrong_category:
+            allowed = ", ".join(categories)
+            raise SystemExit(f"Reference asset(s) must be in {allowed}: {', '.join(wrong_category)}")
+        unsafe = [record["name"] for record in selected if record.get("quality") == "avoid-default"]
+        if unsafe:
+            raise SystemExit(f"Reference asset(s) are marked avoid-default: {', '.join(unsafe)}")
         return selected[:limit]
 
     filtered = [
@@ -169,6 +179,8 @@ def draw_record_grid(
 
 
 def build_sheet(args: argparse.Namespace) -> Path:
+    if not any(char.strip() for char in args.title):
+        raise SystemExit("Title must contain at least one non-space character.")
     records = load_records(args.index)
     title_blocks = choose_records(
         records,
